@@ -31,7 +31,7 @@ button.s{background:#222;color:#fff;border:1px solid #3a2430}
 <label>Nome</label><input type="text" id="nome" autocomplete="off">
 <label>Telefone</label><input type="tel" id="tel" autocomplete="off">
 <label>Foto (opcional)</label><div class="frow"><button type="button" class="s" id="bF1" style="width:auto;margin:0;padding:10px 16px">📷 Tirar foto</button><img id="fp1" class="fp" alt=""></div>
-<div id="grp" style="display:none"><label>Quer fazer parte do Grupo de Karaoke? <small style="color:#cbb">(o Administrador analisa o seu pedido)</small></label><div class="rd"><label><input type="radio" name="gr" value="s" checked> Sim</label><label><input type="radio" name="gr" value="n"> Não</label></div></div>
+<div id="grp" style="display:none"><label>Quer fazer parte do Grupo de Karaoke? <small style="color:#cbb">(recebe logo a ligação do grupo)</small></label><div class="rd"><label><input type="radio" name="gr" value="s" checked> Sim</label><label><input type="radio" name="gr" value="n"> Não</label></div></div>
 <button id="b1">Continuar</button></section>
 <section id="s2"><h2 id="ola"></h2><div class="msg" id="aviso"></div>
 <div class="msg" id="fech" style="display:none">🔴 Os pedidos de música estão fechados de momento. Pode ver os flyers e a Galeria.</div><label>Música / cantor que quer cantar</label><input type="text" id="mus" autocomplete="off">
@@ -138,11 +138,18 @@ function marq(l,o,n,cartao,a){
   requestAnimationFrame(step);
 }
 
+var GRUPO_WA='https://chat.whatsapp.com/IL6aun2LArq9d9NQ5D4eM9?s=cl&p=a&iam=2';
 function grupoPedir(n,tel){
-  var k='ffkgr_'+C+'_'+tel;try{if(localStorage.getItem(k)){aviso('O seu pedido para o Grupo de Karaoke já foi enviado ao Administrador.');return}}catch(e){}
-  enc({nome:n,tel:tel,id:'r'+rnd(10)}).then(function(e){return send(C,{t:'gr',ek:e.ek,iv:e.iv,ct:e.ct})}).then(function(){
-    try{localStorage.setItem(k,'1')}catch(e){}aviso('✔ O seu pedido para entrar no Grupo de Karaoke foi enviado ao Administrador. Quando o Administrador o aceitar, receberá a ligação por WhatsApp; depois peça para entrar e aguarde a aprovação dos administradores do grupo.')
-  }).catch(function(){aviso('Não foi possível enviar o pedido do Grupo agora. Verifique a internet.')})
+  var k='ffkgr_'+C+'_'+tel;try{if(localStorage.getItem(k))return}catch(e){}
+  try{localStorage.setItem(k,'1')}catch(e){}
+  var v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  var c=document.createElement('div');c.style.cssText='max-width:420px;background:#14101a;border:1px solid #ff4f93;border-radius:14px;padding:18px;text-align:center;color:#fff';
+  var h=document.createElement('div');h.style.cssText='color:#FFD400;font-weight:800;font-size:18px;margin-bottom:10px';h.textContent='🎤✨ Bem-vindo(a) ao Grupo de Karaoke do FF, '+n+'! ✨🎤';c.appendChild(h);
+  var p=document.createElement('div');p.style.cssText='font-size:14px;line-height:1.5;margin-bottom:12px';p.textContent='É um prazer ter você connosco! Aqui vai receber os dias, os locais e os flyers dos nossos karaokes, partilhar fotos e muita animação. 🎶 Vamos fazer desta família do karaoke a melhor!';c.appendChild(p);
+  var a=document.createElement('a');a.href=GRUPO_WA;a.target='_blank';a.rel='noopener';a.textContent='👉 Entrar no Grupo de WhatsApp';a.style.cssText='display:block;background:#25D366;color:#000;font-weight:800;padding:13px;border-radius:10px;text-decoration:none;margin-bottom:8px';c.appendChild(a);
+  var s=document.createElement('div');s.style.cssText='font-size:12px;color:#cbb;margin-bottom:10px';s.textContent='Toque no botão e escolha "Pedir para entrar": o seu pedido aparece no grupo e entra assim que os administradores o aprovarem.';c.appendChild(s);
+  var x=document.createElement('button');x.type='button';x.className='s';x.textContent='Fechar';x.onclick=function(){v.remove()};c.appendChild(x);
+  v.appendChild(c);document.body.appendChild(v);
 }
 var pedAb=true,pedT=null,bgAut=0;
 function pedEstado(){
