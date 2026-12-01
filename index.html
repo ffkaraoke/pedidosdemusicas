@@ -109,9 +109,9 @@ $('edOk').onclick=function(){foto=pfinal();$('ed').style.display='none';['fp1','
 
 
 var bg=null,bgOn=0;
-function bgInit(){if(bg)return;try{bg=new Audio('fundo.mp3');bg.loop=true;bg.preload='auto';bg.volume=.6}catch(e){bg=null}}
+function bgInit(){if(bg||P.get('g')!=='1')return;try{bg=new Audio('fundo.mp3');bg.loop=true;bg.preload='auto';bg.volume=.6}catch(e){bg=null}}
 function bgUnlock(){bgInit();if(!bg)return;try{bg.muted=true;var p=bg.play();if(p&&p.then)p.then(function(){bg.pause();bg.currentTime=0;bg.muted=false}).catch(function(){bg.muted=false})}catch(e){}}
-function bgBtn(){var b=$('mus2');if(!b)return;b.style.display='block';b.textContent=bgOn?'🔇 Parar música':'🔊 Tocar música'}
+function bgBtn(){var b=$('mus2');if(!b)return;if(P.get('g')!=='1'){b.style.display='none';return}b.style.display='block';b.textContent=bgOn?'🔇 Parar música':'🔊 Tocar música'}
 function bgPlay(){bgInit();if(!bg)return;bg.muted=false;var p=bg.play();if(p&&p.then)p.then(function(){bgOn=1;bgBtn()}).catch(function(){bgOn=0;bgBtn()});else{bgOn=1;bgBtn()}}
 function bgStop(){if(bg){try{bg.pause()}catch(e){}}bgOn=0}
 function marq(l,o,n,cartao,a){
