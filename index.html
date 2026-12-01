@@ -141,7 +141,7 @@ function marq(l,o,n,cartao,a){
 function grupoPedir(n,tel){
   var k='ffkgr_'+C+'_'+tel;try{if(localStorage.getItem(k)){aviso('O seu pedido para o Grupo de Karaoke já foi enviado ao Administrador.');return}}catch(e){}
   enc({nome:n,tel:tel,id:'r'+rnd(10)}).then(function(e){return send(C,{t:'gr',ek:e.ek,iv:e.iv,ct:e.ct})}).then(function(){
-    try{localStorage.setItem(k,'1')}catch(e){}aviso('✔ O seu pedido para entrar no Grupo de Karaoke foi enviado ao Administrador. Quando for aceite, receberá a ligação por WhatsApp.')
+    try{localStorage.setItem(k,'1')}catch(e){}aviso('✔ O seu pedido para entrar no Grupo de Karaoke foi enviado ao Administrador. Quando o Administrador o aceitar, receberá a ligação por WhatsApp; depois peça para entrar e aguarde a aprovação dos administradores do grupo.')
   }).catch(function(){aviso('Não foi possível enviar o pedido do Grupo agora. Verifique a internet.')})
 }
 var pedAb=true,pedT=null,bgAut=0;
