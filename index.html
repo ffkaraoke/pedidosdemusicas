@@ -257,12 +257,13 @@ function locFotos(x){
 }
 function vendas(vs){
   var o=$('vdl');if(!o)return;o.innerHTML='';if(!vs.length){$('vd').style.display='none';return}
-  var w=(P.get('w')||'921204050').replace(/\D/g,'');if(!/^244\d{9}$/.test(w))w='244'+w.slice(-9);
+  var w='244955136224';
   vs.forEach(function(x){var d=document.createElement('div');d.className='vc2';
     if(x.i&&/^data:image\/jpeg;base64,/.test(x.i)){var im=document.createElement('img');im.alt=x.n;im.src=x.i;im.onclick=function(){gData['V'+x._i]={i:x.i,n:x.n};verFoto(['V'+x._i],0)};d.appendChild(im)}
     var b=document.createElement('b');b.textContent=x.n;d.appendChild(b);
     if(x.p){var p=document.createElement('small');p.textContent=x.p;d.appendChild(p)}
-    var a=document.createElement('a');a.target='_blank';a.rel='noopener';a.textContent='💬 Quero comprar';a.href='https://wa.me/'+w+'?text='+encodeURIComponent('Olá! Quero comprar: '+x.n+(x.p?' ('+x.p+')':'')+' 👕 Grupo FF KARAOKE');d.appendChild(a);o.appendChild(d)});
+    var tx=encodeURIComponent('Olá! Quero comprar: '+x.n+(x.p?' ('+x.p+')':'')+' 👕 Grupo FF KARAOKE');
+    ['921204050','955136224'].forEach(function(nr){var a=document.createElement('a');a.target='_blank';a.rel='noopener';a.textContent='💬 Comprar · '+nr;a.href='https://wa.me/244'+nr+'?text='+tx;d.appendChild(a)});o.appendChild(d)});
   $('vd').style.display='block'}
 function locs(){
   var base=FB_DEFAULT.indexOf('__')<0?FB_DEFAULT:'';if(locOk||!base)return;locOk=1;
