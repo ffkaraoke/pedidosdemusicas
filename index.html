@@ -72,7 +72,7 @@ input[type=text],input[type=tel]{padding:9px;font-size:16px}button{margin-top:8p
 (function(){
 var $=function(i){return document.getElementById(i)},P=new URLSearchParams(location.hash.slice(1)),C=P.get('c'),K=P.get('k'),B=(P.get('n')||'https://ntfy.sh').replace(/\/+$/,''),me={},foto='',es=null,PK={name:'ECDH',namedCurve:'P-256'};
 if(P.get('g')==='1')$('grp').style.display='block';
-var ADMQ=P.get('g')==='1',PREST=!!P.get('c')&&!ADMQ,negMode='';
+var VIT=P.get('v')==='1'&&!!P.get('c'),ADMQ=P.get('g')==='1',PREST=!!P.get('c')&&!ADMQ,negMode='';
 $('est').textContent=P.get('e')||P.get('p')||'';document.title=($('est').textContent||'FF-KARAOKE')+' · Pedidos de música';
 if(PREST){$('logo').style.display='none';$('bgl').style.display='none'}
 var SK='ffkc_'+C;
@@ -80,7 +80,7 @@ function getA(){try{return JSON.parse(sessionStorage.getItem(SK))}catch(e){retur
 function setA(a){try{a?sessionStorage.setItem(SK,JSON.stringify(a)):sessionStorage.removeItem(SK)}catch(e){}}
 function show(n){if(negMode&&(n==='s2'||n==='s3'))n=negMode;['s0','s1','s2','s3','s5','s6','s7'].forEach(function(i){$(i).style.display=i===n?'block':'none'});
   document.body.classList.toggle('neg',n==='s5'||n==='s7');document.body.classList.toggle('vg',n==='s6');
-  $('mn').style.display=(ADMQ&&n!=='s0'&&n!=='s1')?'block':'none';$('mnp').style.display='none';
+  $('mn').style.display=(ADMQ&&(VIT||(n!=='s0'&&n!=='s1')))?'block':'none';$('mnp').style.display='none';
   ['mnG','mnK','mnN'].forEach(function(k){$(k).classList.toggle('on',(k==='mnG'&&n==='s6')||(k==='mnN'&&n==='s5')||(k==='mnK'&&n==='s7'))});
   if(typeof gShow==='function')gShow(n==='s6'?'gal':((n==='s2'||n==='s3')?'home':''))}
 function negVolta(){negMode='';render();$('mnp').style.display='block';window.scrollTo(0,0)}
@@ -301,12 +301,12 @@ function gList(){try{return JSON.parse(localStorage.getItem(gKey()))||[]}catch(e
 function gSave(a){try{localStorage.setItem(gKey(),JSON.stringify(a))}catch(e){}}
 function gj(path,method,body){var q='',i=path.indexOf('?');if(i>=0){q=path.slice(i);path=path.slice(0,i)}return fetch(GB+path+'.json'+q,{method:method||'GET',body:body===undefined?undefined:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json().catch(function(){return null})})}
 function gShow(on){
-  var g=$('gal'),al=$('alb');if(!g)return;var ok=GAL&&on&&me.tel;
+  var g=$('gal'),al=$('alb');if(!g)return;var ok=GAL&&on&&(me.tel||VIT);
   if(!ok){g.style.display='none';al.style.display='none';return}
   if(on==='gal'){al.style.display='block';gSlots();albumLoad()}else{al.style.display='none';gSlots()}
 }
 function gSlots(){
-  var g=$('gal'),o=$('gTh'),a=gList();o.innerHTML='';
+  var g=$('gal'),o=$('gTh'),a=gList();o.innerHTML='';if(VIT){g.style.display='none';return}
   if(a.length>=3){g.style.display='none';return}
   g.style.display='block';
   for(var i=0;i<3;i++){(function(i){var b=document.createElement('button');b.type='button';b.className='gs';
@@ -347,7 +347,7 @@ function gApagarId(id,quiet){
     $('aMs').textContent=(Date.now()-x.t>=G6)?'Já passaram 6 horas: só o Administrador pode apagar esta foto.':('Não foi possível apagar ('+((e&&e.message)||'sem ligação')+').');gSlots();albumLoad(1)})
 }
 function albumLoad(force){
-  if(!GAL||!me.tel)return;
+  if(!GAL||!(me.tel||VIT))return;
   gj('/galeria/'+C+'?shallow=true').then(function(ms){
     var ks=ms?Object.keys(ms).sort().reverse():[],cur=gmes();if(!ks.length){$('aMes').innerHTML='';$('aGr').innerHTML='';$('aMs').textContent='Ainda não há fotos na Galeria. Seja o primeiro!';return}
     if(!aMes||ks.indexOf(aMes)<0)aMes=ks.indexOf(cur)>=0?cur:ks[0];
@@ -397,6 +397,8 @@ $('aSair').onclick=function(){var c=$('aCorpo'),a=c.style.display==='none';c.sty
 $('gIn').onchange=function(){var f=this.files[0];this.value='';if(f)gEnviar(f)};
 
 function render(){
+  if(VIT){show(negMode||'v');
+    locs();$('lc').style.display=(locOk&&$('lct').children.length)?'block':'none';if(locOk&&!bgOn&&!bgAut)bgBtn();return}
   var a=getA();
   if(!a){show(me.nome?'s2':'s1');bgStop();bgAut=0;locs();$('lc').style.display=(locOk&&$('lct').children.length)?'block':'none';pedEstado();return}
   if(!me.tel&&a.tel){me.tel=a.tel;me.nome=a.nome}
@@ -455,6 +457,7 @@ $('b4').onclick=function(){
   var a=getA();if(!a)return;
   enc({r:a.r,nome:a.nome}).then(function(e){return send(C,{t:'a',id:a.id,ek:e.ek,iv:e.iv,ct:e.ct})}).then(function(){if(es)es.stop=true;setA(null);aviso('Pedido anulado. Pode fazer outro.');render()}).catch(function(){alert('Não foi possível anular. Tente de novo.')});
 };
-if(!C||!K)show('s0');else{if(getA())sub();render()}
+if(VIT){document.title=($('est').textContent||'FF-KARAOKE')+' · Flyers e vendas';$('s0').innerHTML='<div class="big">Ainda não há flyers nem artigos publicados. Volte em breve! 🎤</div>';render();setTimeout(function(){if(!locOk||!$('lct').children.length)$('s0').style.display='block'},3500)}
+else if(!C||!K)show('s0');else{if(getA())sub();render()}
 })();
 </script></body></html>
